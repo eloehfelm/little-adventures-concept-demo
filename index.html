@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Little Adventures (class demo concept)</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Primitives */
+  --color-blue-100: #d6eeee;
+  --color-blue-200: #afe1e2;
+  --color-blue-300: #77dbdb;
+  --color-blue-500: #52647d;
+  --color-blue-800: #124168;
+  --color-grey-100: #ffffff;
+  --color-grey-200: #d3d3d3;
+  --spacing-8: 8px;
+  --spacing-12: 12px;
+  --spacing-16: 16px;
+  --spacing-24: 24px;
+  --spacing-32: 32px;
+  --spacing-40: 40px;
+  --spacing-44: 44px;
+  --spacing-48: 48px;
+  --spacing-56: 56px;
+  --spacing-64: 64px;
+  --radius-16: 16px;
+  --radius-full: 9999px;
+
+  /* Semantic tokens, desktop values */
+  --color-background-primary: var(--color-blue-200);
+  --color-background-secondary: var(--color-blue-300);
+  --color-background-tertiary: var(--color-blue-100);
+  --color-background-light: var(--color-grey-100);
+  --color-background-dark: var(--color-blue-800);
+  --color-text-primary: var(--color-blue-500);
+  --color-text-secondary: var(--color-blue-800);
+  --color-text-highlight: var(--color-blue-300);
+  --color-label-secondary: var(--color-grey-100);
+  --color-stroke-light: var(--color-grey-200);
+  --size-control-height: var(--spacing-44);
+  --size-touch-min: var(--spacing-32);
+  --spacing-screen-margin: var(--spacing-64);
+  --spacing-section: var(--spacing-40);
+  --spacing-gap-control: var(--spacing-8);
+  --font-size-body: 16px;
+}
+
+/* Mobile mode: same names, new values */
+@media (max-width: 767px) {
+  :root {
+    --size-control-height: var(--spacing-56);
+    --size-touch-min: var(--spacing-48);
+    --spacing-screen-margin: var(--spacing-16);
+    --spacing-section: var(--spacing-32);
+    --font-size-body: 18px;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Rubik, system-ui, sans-serif;
+  font-size: var(--font-size-body);
+  line-height: 1.4;
+  color: var(--color-text-primary);
+  background: var(--color-background-light);
+}
+.notice, .top-bar { text-align: center; padding: var(--spacing-12) var(--spacing-16); }
+.notice { margin: 0; background: var(--color-background-dark); color: var(--color-label-secondary); font-size: 14px; }
+.top-bar { background: var(--color-background-primary); color: var(--color-text-secondary); font-size: 12px; font-weight: 700; text-transform: uppercase; }
+main { max-width: 1200px; margin: 0 auto; padding: var(--spacing-section) var(--spacing-screen-margin); }
+h1, h2 { color: var(--color-text-secondary); margin: 0; }
+h1 { font-size: 48px; font-weight: 900; text-transform: uppercase; text-align: center; }
+h2 { font-size: 28px; }
+.lead { text-align: center; margin: var(--spacing-8) 0 var(--spacing-section); }
+
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-16); }
+.card { border: 1px solid var(--color-stroke-light); border-radius: var(--radius-16); overflow: hidden; display: flex; flex-direction: column; }
+.photo { height: 160px; background: var(--color-background-tertiary); }
+.body { padding: var(--spacing-16); display: flex; flex-direction: column; gap: var(--spacing-8); flex: 1; }
+.facts { margin: 0; font-weight: 700; font-size: 16px; color: var(--color-text-secondary); }
+.place { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-gap-control); margin-top: auto; padding-top: var(--spacing-8); }
+
+button, summary {
+  font: 700 17px Rubik, system-ui, sans-serif;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  min-height: var(--size-touch-min);
+}
+button {
+  height: var(--size-control-height);
+  padding: 0 var(--spacing-24);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-background-secondary);
+}
+details { width: 100%; }
+summary { display: flex; align-items: center; }
+details p { margin: var(--spacing-8) 0 0; }
+:focus-visible { outline: 3px solid var(--color-text-highlight); outline-offset: 2px; }
+
+footer { text-align: center; padding: var(--spacing-24) var(--spacing-16); font-size: 14px; background: var(--color-background-tertiary); }
+
+@media (max-width: 1023px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 767px) {
+  .cards { grid-template-columns: 1fr; }
+  .photo { height: 140px; }
+  h1 { font-size: 28px; text-align: left; }
+  .lead { text-align: left; }
+  .actions { flex-direction: column; align-items: stretch; }
+  button { width: 100%; }
+  summary { justify-content: center; }
+}
+</style>
+</head>
+<body>
+<p class="notice">Class demo concept, not affiliated with Little Adventures. Classes, times and prices are made up.</p>
+<div class="top-bar">Sample flag today: yellow, swim with care</div>
+
+<main>
+  <h1>Let kids shine</h1>
+  <p class="lead">Little Adventures: find a class today.</p>
+
+  <section class="cards" aria-label="Classes today">
+    <article class="card">
+      <div class="photo" aria-hidden="true"></div>
+      <div class="body">
+        <h2>Tide Pool Explorers</h2>
+        <p class="facts">10:00 AM · $20 · Outdoors</p>
+        <p class="place">North Beach pavilion · Ages 3+</p>
+        <div class="actions">
+          <button type="button" aria-pressed="false">+ Add to plan</button>
+          <details><summary>Details</summary><p>Look for small sea life along the shore. Bring water shoes.</p></details>
+        </div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="photo" aria-hidden="true"></div>
+      <div class="body">
+        <h2>Shell Art Hour</h2>
+        <p class="facts">1:30 PM · $15 · Indoors</p>
+        <p class="place">Harbor studio · Ages 4+</p>
+        <div class="actions">
+          <button type="button" aria-pressed="false">+ Add to plan</button>
+          <details><summary>Details</summary><p>Make a picture from shells and sand. Smocks are provided.</p></details>
+        </div>
+      </div>
+    </article>
+    <article class="card">
+      <div class="photo" aria-hidden="true"></div>
+      <div class="body">
+        <h2>Paddle Pals</h2>
+        <p class="facts">4:00 PM · $30 · Outdoors</p>
+        <p class="place">Bayou dock · Ages 6+</p>
+        <div class="actions">
+          <button type="button" aria-pressed="false">+ Add to plan</button>
+          <details><summary>Details</summary><p>A first try at paddling in shallow, calm water. Life jackets included.</p></details>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>
+
+<footer>A KCGD 350 demo of one responsive page. Nothing here can be booked, and nothing you tap is saved.</footer>
+
+<script>
+  document.querySelectorAll('button[aria-pressed]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var added = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', added);
+      button.textContent = added ? '✓ In your plan' : '+ Add to plan';
+    });
+  });
+</script>
+</body>
+</html>
