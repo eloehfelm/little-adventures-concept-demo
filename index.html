@@ -28,6 +28,7 @@
   --spacing-64: 64px;
   --radius-16: 16px;
   --radius-full: 9999px;
+  --shadow-200: 0 8px 16px rgb(18 65 104 / 0.16);
 
   /* Semantic tokens, desktop values */
   --color-background-primary: var(--color-blue-200);
@@ -40,6 +41,7 @@
   --color-text-highlight: var(--color-blue-300);
   --color-label-secondary: var(--color-grey-100);
   --color-stroke-light: var(--color-grey-200);
+  --shadow-overlay: var(--shadow-200);
   --size-control-height: var(--spacing-44);
   --size-touch-min: var(--spacing-32);
   --spacing-screen-margin: var(--spacing-64);
@@ -118,15 +120,15 @@ footer { text-align: center; padding: var(--spacing-24) var(--spacing-16); font-
 /* Tablet and mobile: nav collapses behind a menu button */
 @media (max-width: 1023px) {
   .cards { grid-template-columns: repeat(2, 1fr); }
-  .header { padding-top: var(--spacing-8); padding-bottom: var(--spacing-8); }
+  .header { position: relative; padding-top: var(--spacing-8); padding-bottom: var(--spacing-8); }
   .menu-toggle { display: flex; align-items: center; justify-content: center; width: var(--spacing-48); height: var(--spacing-48); padding: 0; border-radius: var(--spacing-8); background: transparent; }
   .menu-toggle[aria-expanded="true"] .icon-open, .menu-toggle[aria-expanded="false"] .icon-close { display: none; }
-  .nav { display: none; width: 100%; flex-direction: column; gap: 0; margin-top: var(--spacing-12); border-top: 1px solid var(--color-stroke-light); }
+  .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 1; flex-direction: column; gap: 0; padding: var(--spacing-8) var(--spacing-32); background: var(--color-background-light); border-top: 1px solid var(--color-stroke-light); box-shadow: var(--shadow-overlay); }
   .menu-toggle[aria-expanded="true"] + .nav { display: flex; }
   .nav a { display: flex; align-items: center; align-self: flex-start; min-height: var(--spacing-48); }
 }
 @media (max-width: 767px) {
-  .top-bar, .header { padding-left: var(--spacing-screen-margin); padding-right: var(--spacing-screen-margin); }
+  .top-bar, .header, .nav { padding-left: var(--spacing-screen-margin); padding-right: var(--spacing-screen-margin); }
   .cards { grid-template-columns: 1fr; }
   .photo { height: 140px; }
   h1 { font-size: 28px; text-align: left; }
@@ -211,6 +213,12 @@ footer { text-align: center; padding: var(--spacing-24) var(--spacing-16); font-
     if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
       toggle.setAttribute('aria-expanded', 'false');
       toggle.focus();
+    }
+  });
+  // pointerup rather than click: iOS Safari does not send clicks on plain content up to the document
+  document.addEventListener('pointerup', function (event) {
+    if (!event.target.closest('.menu-toggle, .nav')) {
+      toggle.setAttribute('aria-expanded', 'false');
     }
   });
 
