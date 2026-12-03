@@ -79,7 +79,7 @@ h2 { font-size: 28px; }
 
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-16); }
 .card { border: 1px solid var(--color-stroke-light); border-radius: var(--radius-16); overflow: hidden; display: flex; flex-direction: column; }
-.photo { height: 160px; background: var(--color-background-tertiary); }
+.photo { display: block; width: 100%; height: 160px; object-fit: cover; background: var(--color-background-tertiary); }
 .body { padding: var(--spacing-16); display: flex; flex-direction: column; gap: var(--spacing-8); flex: 1; }
 .facts { margin: 0; font-weight: 700; font-size: 16px; color: var(--color-text-secondary); }
 .place { margin: 0; }
@@ -127,7 +127,7 @@ footer { text-align: center; padding: var(--spacing-24) var(--spacing-16); font-
 
   <section class="cards" aria-label="Classes today">
     <article class="card">
-      <div class="photo" aria-hidden="true"></div>
+      <img class="photo" src="images/tide-pool-explorers.jpg" alt="">
       <div class="body">
         <h2>Tide Pool Explorers</h2>
         <p class="facts">10:00 AM · $20 · Outdoors</p>
@@ -139,7 +139,7 @@ footer { text-align: center; padding: var(--spacing-24) var(--spacing-16); font-
       </div>
     </article>
     <article class="card">
-      <div class="photo" aria-hidden="true"></div>
+      <img class="photo" src="images/shell-art-hour.jpg" alt="">
       <div class="body">
         <h2>Shell Art Hour</h2>
         <p class="facts">1:30 PM · $15 · Indoors</p>
@@ -151,7 +151,7 @@ footer { text-align: center; padding: var(--spacing-24) var(--spacing-16); font-
       </div>
     </article>
     <article class="card">
-      <div class="photo" aria-hidden="true"></div>
+      <img class="photo" src="images/paddle-pals.jpg" alt="" style="object-position: 50% 90%">
       <div class="body">
         <h2>Paddle Pals</h2>
         <p class="facts">4:00 PM · $30 · Outdoors</p>
