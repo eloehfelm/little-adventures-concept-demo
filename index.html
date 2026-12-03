@@ -28,6 +28,7 @@
   --spacing-64: 64px;
   --radius-16: 16px;
   --radius-full: 9999px;
+  --shadow-100: 0 2px 8px rgb(18 65 104 / 0.12);
   --shadow-200: 0 8px 16px rgb(18 65 104 / 0.16);
 
   /* Semantic tokens, desktop values */
@@ -42,6 +43,7 @@
   --color-label-secondary: var(--color-grey-100);
   --color-stroke-light: var(--color-grey-200);
   --shadow-overlay: var(--shadow-200);
+  --shadow-raised: var(--shadow-100);
   --size-control-height: var(--spacing-44);
   --size-touch-min: var(--spacing-32);
   --spacing-screen-margin: var(--spacing-64);
@@ -75,7 +77,8 @@ body {
 /* Flag warning and nav stick to the top; the padding keeps focused items from hiding under them */
 html { scroll-padding-top: calc(var(--spacing-64) + var(--spacing-48)); }
 header { position: sticky; top: 0; z-index: 1; background: var(--color-background-light); }
-header { line-height: normal; }
+header { line-height: normal; transition: box-shadow 0.2s; }
+header.is-scrolled { box-shadow: var(--shadow-raised); }
 .top-bar { margin: 0; padding: var(--spacing-12) var(--spacing-32); background: var(--color-background-primary); color: var(--color-text-secondary); font-size: 12px; font-weight: 700; }
 .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: var(--spacing-16) var(--spacing-32); border: 1px solid var(--color-stroke-light); }
 .logo { display: flex; align-items: center; gap: var(--spacing-12); color: var(--color-text-secondary); font-size: 20px; font-weight: 700; text-decoration: none; }
@@ -209,6 +212,15 @@ footer { text-align: center; padding: var(--spacing-24) var(--spacing-16); font-
 <footer>A KCGD 350 demo of one responsive page. Nothing here can be booked, and nothing you tap is saved.</footer>
 
 <script>
+  // Shadow only once the notice has scrolled away and content is passing under the header
+  var header = document.querySelector('header');
+  var notice = document.querySelector('.notice');
+  function updateShadow() {
+    header.classList.toggle('is-scrolled', window.scrollY > notice.offsetHeight);
+  }
+  window.addEventListener('scroll', updateShadow, { passive: true });
+  updateShadow();
+
   var toggle = document.querySelector('.menu-toggle');
   toggle.addEventListener('click', function () {
     toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true');
