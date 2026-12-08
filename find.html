@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Find your adventure class (class demo concept)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,700;0,900;1,400&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="site.css">
+<style>
+  :root { --color-background-past: color-mix(in srgb, var(--color-grey-200) 30%, var(--color-grey-100)); }
+  main { padding: var(--spacing-24) 0 56px; }
+  .col { max-width: 1440px; margin: 0 auto; padding: 0 var(--spacing-32); }
+  .page-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-24); margin-bottom: var(--spacing-12); }
+  .page-head h1 { font-size: 36px; }
+
+  .filters { display: grid; gap: var(--spacing-16); padding: var(--spacing-16) var(--spacing-24); }
+  .tiles { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--spacing-12); }
+  .tile { position: relative; height: 56px; border-radius: var(--radius-card); overflow: hidden; color: var(--color-label-secondary); font-weight: 700; font-size: 14px; display: grid; place-items: end start; padding: var(--spacing-8) var(--spacing-12); text-align: left; background: var(--color-background-dark); }
+  .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+  .tile span { position: relative; }
+  .tile[aria-pressed="true"] { outline: 4px solid var(--color-background-secondary); outline-offset: -4px; }
+  .tile[aria-pressed="true"] span::before { content: "\f00c"; font: 900 12px "Font Awesome 6 Free"; margin-right: 6px; }
+  .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-12) var(--spacing-32); }
+  .field { display: flex; align-items: center; gap: var(--spacing-12); }
+  .week-nav { display: flex; align-items: center; gap: var(--spacing-8); }
+  .week-nav .btn-pill { padding: var(--spacing-12) var(--spacing-16); }
+  .toggle { width: 80px; }
+  .toggles { gap: var(--spacing-12); flex-wrap: nowrap; }
+
+  .results-line { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-16); margin: var(--spacing-16) 0 var(--spacing-8); }
+  .view-toggle { display: flex; gap: var(--spacing-8); }
+  .view-toggle .toggle { width: auto; padding: var(--spacing-8) var(--spacing-24); }
+  .legend { font-size: 14px; margin-bottom: var(--spacing-8); display: flex; gap: var(--spacing-16); align-items: center; flex-wrap: wrap; }
+  .legend .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; }
+  .note { font-size: 14px; }
+
+  .cal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--spacing-24); align-items: start; }
+  .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--color-stroke-light); border: 1px solid var(--color-stroke-light); border-radius: var(--radius-card); overflow: hidden; }
+  .cal-dow { background: var(--color-background-tertiary); padding: var(--spacing-8); font-weight: 700; color: var(--color-text-secondary); text-align: center; }
+  .cal-cell { background: var(--color-background-light); min-height: 240px; padding: var(--spacing-8); display: flex; flex-direction: column; gap: var(--spacing-8); }
+  .cal-cell.out { background: repeating-linear-gradient(135deg, var(--color-background-light), var(--color-background-light) 8px, var(--color-background-tertiary) 8px, var(--color-background-tertiary) 9px); }
+  .cal-cell.past { background: var(--color-background-past); }
+  .cal-cell.past .cal-head { color: var(--color-text-disabled); }
+  .cal-head { display: flex; align-items: center; justify-content: space-between; color: var(--color-text-secondary); font-weight: 700; padding: 0 var(--spacing-4); min-height: 28px; }
+  .cal-cell.selected .cal-head > span:first-child { background: var(--color-background-secondary); border-radius: var(--radius-control); padding: 2px var(--spacing-12); margin-left: calc(var(--spacing-4) * -1); }
+  .today { font-size: 12px; background: var(--color-background-dark); color: var(--color-label-secondary); border-radius: var(--radius-control); padding: 2px var(--spacing-8); }
+  .cal-rain { font-size: 13px; padding: 0 var(--spacing-4); }
+  .cal-items { display: grid; gap: var(--spacing-8); }
+  .cal-item { text-align: left; display: grid; gap: 2px; padding: var(--spacing-8) var(--spacing-12); border: 1px solid var(--color-stroke-light); border-radius: var(--radius-card); background: var(--color-background-light); color: var(--color-text-secondary); }
+  .cal-item:hover { background: var(--color-background-tertiary); }
+  .cal-item .cal-time, .cal-item .cal-meta { font-size: 13px; color: var(--color-text-primary); }
+  .cal-item .cal-title { font-weight: 700; font-size: 14px; line-height: 1.25; }
+  .cal-item[aria-pressed="true"] { background: var(--color-background-secondary); border-color: var(--color-background-secondary); }
+  .cal-item[aria-pressed="true"] .cal-time, .cal-item[aria-pressed="true"] .cal-meta { color: var(--color-text-secondary); }
+  .cal-item[aria-pressed="true"] .cal-time::before { content: "\f00c"; font: 900 11px "Font Awesome 6 Free"; margin-right: 6px; }
+  .cal-item[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--color-text-secondary); }
+  .cal-none { font-size: 13px; padding: var(--spacing-4); }
+
+  .side { position: sticky; top: var(--spacing-16); display: grid; gap: var(--spacing-24); }
+  .detail { display: grid; gap: var(--spacing-12); }
+  .detail h2 { white-space: nowrap; }
+  .plan-mini { background: var(--color-background-tertiary); border-radius: var(--radius-card); padding: var(--spacing-16); display: grid; gap: var(--spacing-8); }
+  .plan-mini .row { display: flex; justify-content: space-between; align-items: center; gap: var(--spacing-8); font-size: 14px; }
+  .plan-mini .row button { text-decoration: underline; font-size: 14px; }
+
+  .list-day { margin-bottom: var(--spacing-32); }
+  .list-day h2 { margin-bottom: var(--spacing-12); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-24); }
+  .card > img { width: 100%; height: 150px; object-fit: cover; }
+  @media (max-width: 1099px) { .cal-layout { grid-template-columns: 1fr; } .side { position: static; } .tiles { grid-template-columns: repeat(4, 1fr); } .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 767px) {
+    .col { padding: 0 var(--spacing-16); }
+    .page-head { display: block; } .page-head h1 { font-size: 28px; }
+    .filters { padding: var(--spacing-16); } .tiles { grid-template-columns: repeat(2, 1fr); }
+    .field, .week-nav, .toggles { flex-wrap: wrap; }
+    .results-line { flex-wrap: wrap; }
+    .cal { grid-template-columns: 1fr; } .cal-dow, .cal-cell.past, .cal-cell.out { display: none; } .cal-cell { min-height: 0; }
+    .grid-4 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main><div class="col">
+  <div class="page-head">
+    <h1 class="type-display">Find your adventure class</h1>
+    <p class="type-body">Narrow it down, then add what you like to your plan. No account needed.</p>
+  </div>
+
+  <section class="panel filters" aria-label="Refine the calendar">
+    <div class="tiles" id="tiles" role="group" aria-label="Activity"></div>
+    <div class="filter-row">
+      <div class="field" role="group" aria-labelledby="dates-label">
+        <p class="type-header-3" id="dates-label">Dates</p>
+        <div class="week-nav">
+          <button type="button" class="btn-pill outline small" id="prev" aria-label="Previous week"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+          <div id="rp"></div>
+          <button type="button" class="btn-pill outline small" id="next" aria-label="Next week"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <div class="field" role="group" aria-labelledby="ages-label">
+        <p class="type-header-3" id="ages-label">Ages</p>
+        <div class="toggles" id="ages"></div>
+      </div>
+      <button type="button" class="btn-link" id="reset">Reset filters</button>
+    </div>
+  </section>
+
+  <div class="results-line">
+    <p class="type-header-1" id="count" aria-live="polite"></p>
+    <div class="view-toggle" role="group" aria-label="View">
+      <button type="button" class="toggle wide" data-view="calendar" aria-pressed="true"><i class="fa-solid fa-check" aria-hidden="true"></i>Calendar</button>
+      <button type="button" class="toggle wide" data-view="list" aria-pressed="false"><i class="fa-solid fa-check" aria-hidden="true"></i>List</button>
+    </div>
+  </div>
+  <div id="empty" hidden></div>
+  <div id="view"></div>
+</div></main>
+
+<script src="site.js"></script>
+<script>
+  LA.chrome('find');
+  const $ = id => document.getElementById(id);
+  const TODAY = LA.TODAY;
+  const add = (s, n) => LA.iso(new Date(LA.parse(s).getTime() + n * 864e5));
+  const weekStart = s => add(s, -LA.parse(s).getUTCDay());
+  const weekEnd = s => add(weekStart(s), 6);
+  const BANDS = [['0-2', [0, 2]], ['3-5', [3, 5]], ['6-8', [6, 8]], ['9+', [9, 99]]];
+  const MON = d => LA.day(d).split(', ')[1];
+
+  // Selection = one date (end empty) or a range. Default: today, in the current week.
+  // The calendar shows whole Sun-Sat weeks around the selection. Past days are greyed out.
+  const S = { start: TODAY, end: '', ages: new Set(), acts: new Set(), view: 'calendar', focus: null };
+  const isRange = () => !!S.end && S.end !== S.start;
+  const selEnd = () => S.end || S.start;
+  const inSel = d => d >= S.start && d <= selEnd();
+  const visible = () => { const out = [], last = weekEnd(selEnd()); for (let d = weekStart(S.start); d <= last && out.length < 35; d = add(d, 1)) out.push(d); return out; };
+  const bands = () => BANDS.filter(([l]) => S.ages.has(l)).map(([, r]) => r);
+  let keepFocus = null;
+
+  const PICS = { Surf: 'act-surf', Snorkel: 'act-snorkel', Paddle: 'act-sup', Fish: 'act-fishing', Shore: 'act-shore', Boat: 'kid-snorkel', Indoors: 'shell-craft' };
+  LA.ACTIVITIES.forEach(a => {
+    const t = LA.el(`<button type="button" class="tile" aria-pressed="false"><img src="images/${PICS[a]}.jpg" alt=""><span>${LA.ACTIVITY_LABEL[a]}</span></button>`);
+    t.addEventListener('click', () => { S.acts.has(a) ? S.acts.delete(a) : S.acts.add(a); t.setAttribute('aria-pressed', S.acts.has(a)); draw(); });
+    $('tiles').append(t);
+  });
+  BANDS.forEach(([l]) => {
+    const b = LA.el(`<button type="button" class="toggle" aria-pressed="false"><i class="fa-solid fa-check" aria-hidden="true"></i>${l}</button>`);
+    b.addEventListener('click', () => { S.ages.has(l) ? S.ages.delete(l) : S.ages.add(l); b.setAttribute('aria-pressed', S.ages.has(l)); draw(); });
+    $('ages').append(b);
+  });
+  const picker = LA.rangePicker($('rp'), { start: S.start, end: S.end, allowSingle: true, endPlaceholder: 'Add end date', onApply: (s, e) => { S.start = s; S.end = e; S.focus = null; draw(); } });
+  const shift = n => { S.start = add(S.start, 7 * n); if (S.end) S.end = add(S.end, 7 * n); S.focus = null; picker.set(S.start, S.end); draw(); };
+  $('prev').addEventListener('click', () => shift(-1));
+  $('next').addEventListener('click', () => shift(1));
+  $('reset').addEventListener('click', () => {
+    S.acts.clear(); S.ages.clear();
+    document.querySelectorAll('.tile, #ages .toggle').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    S.start = TODAY; S.end = ''; S.focus = null; picker.set(S.start, S.end); draw();
+  });
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { S.view = b.dataset.view; document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }));
+
+  const rainy = d => LA.parse(d).getUTCDay() === 4; // sample: Thursdays are rain days
+  const outside = d => isRange() && !inSel(d); // with a range chosen, days outside it are not shown
+  function itemsFor(d) {
+    if (d < TODAY || outside(d)) return [];
+    return LA.CLASSES.filter(c => LA.onDate(c, d) && LA.overlaps(c, bands()) && (!S.acts.size || S.acts.has(c.activity)))
+      .sort((a, b) => (!!a.allDay - !!b.allDay) || a.mins - b.mins);
+  }
+  const key = (d, id) => d + '|' + id;
+
+  function draw() {
+    const days = visible(), by = Object.fromEntries(days.map(d => [d, itemsFor(d)]));
+    const total = days.reduce((n, d) => n + by[d].length, 0);
+    $('prev').disabled = weekStart(S.start) <= weekStart(TODAY);
+    const span = isRange() ? [S.start, S.end] : [days[0], days[days.length - 1]];
+    $('count').textContent = `${total} class${total === 1 ? '' : 'es'} · ${LA.day(span[0])} – ${LA.day(span[1])}`;
+
+    const all = days.flatMap(d => by[d].map(c => ({ d, c })));
+    if (!S.focus || !all.find(x => key(x.d, x.c.id) === S.focus)) { const f = all.find(x => x.d === S.start) || all[0]; S.focus = f ? key(f.d, f.c.id) : null; }
+
+    const empty = $('empty'); empty.hidden = total > 0; empty.innerHTML = '';
+    if (!total) {
+      const e = LA.el('<div class="empty" style="margin-bottom:24px"><p class="type-header-2">Nothing matches those filters yet.</p><p>Loosen one, or look at another week.</p><div class="filter-row" style="justify-content:center;gap:16px"><button class="btn-pill secondary small" id="e-reset">Reset filters</button><button class="btn-pill outline small" id="e-next">See next week</button></div></div>');
+      e.querySelector('#e-reset').addEventListener('click', () => $('reset').click());
+      e.querySelector('#e-next').addEventListener('click', () => shift(1));
+      empty.append(e);
+    }
+    S.view === 'calendar' ? drawCalendar(days, by, all) : drawList(days, by);
+    if (keepFocus) { document.querySelector(`[data-key="${keepFocus}"]`)?.focus(); keepFocus = null; }
+  }
+
+  function drawCalendar(days, by, all) {
+    const host = $('view'); host.innerHTML = '';
+    const grid = LA.el('<div class="cal" role="grid" aria-label="Classes by day"></div>');
+    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(n => grid.insertAdjacentHTML('beforeend', `<div class="cal-dow" role="columnheader">${n}</div>`));
+    days.forEach(d => {
+      const num = Number(d.slice(8)), label = d === days[0] || num === 1 ? MON(d) : num, past = d < TODAY, out = !past && outside(d);
+      const cell = LA.el(`<div class="cal-cell ${past ? 'past' : ''} ${out ? 'out' : ''} ${inSel(d) && !past ? 'selected' : ''}" role="gridcell" ${past ? 'aria-disabled="true"' : ''}><div class="cal-head"><span>${label}</span>${d === TODAY ? '<span class="today">Today</span>' : ''}${rainy(d) && !past && !out ? '<i class="fa-solid fa-cloud-rain" title="Rain expected" aria-label="Rain expected"></i>' : ''}</div></div>`);
+      if (rainy(d) && !past && !out) cell.append(LA.el('<p class="cal-rain">Rain expected. Indoor classes are the safe bet.</p>'));
+      const items = LA.el('<div class="cal-items"></div>');
+      by[d].forEach(c => {
+        const k = key(d, c.id), rain = rainy(d) && !c.indoors;
+        const b = LA.el(`<button type="button" class="cal-item" data-key="${k}" aria-pressed="${LA.inPlan(d, c.id)}" ${k === S.focus ? 'aria-current="true"' : ''}><span class="cal-time">${c.time}</span><span class="cal-title">${c.title}</span><span class="cal-meta">${LA.priceText(c)} · ${c.indoors ? 'Indoors' : 'Outdoors'}${rain ? ' <i class="fa-solid fa-cloud-rain" title="May be affected by rain" aria-label="may be affected by rain"></i>' : ''}</span></button>`);
+        b.addEventListener('click', () => { S.focus = k; keepFocus = k; draw(); });
+        items.append(b);
+      });
+      if (!by[d].length && !past && !out) items.append(LA.el('<p class="cal-none">Nothing fits this day.</p>'));
+      cell.append(items); grid.append(cell);
+    });
+
+    const layout = LA.el('<div class="cal-layout"></div>');
+    const left = LA.el('<div><p class="legend"><span><span class="swatch" style="background:var(--color-background-secondary)"></span>In your plan</span><span>Click a class for details. Add it to your plan from the panel.</span></p></div>');
+    left.append(grid); layout.append(left);
+
+    const side = LA.el('<aside class="side" aria-label="Details and plan"></aside>');
+    const det = LA.el('<div class="detail"></div>');
+    const f = all.find(x => key(x.d, x.c.id) === S.focus);
+    if (f) {
+      det.append(LA.el(`<div><p class="type-overline">Selected day</p><h2 class="type-header-1">${LA.day(f.d)}</h2></div>`));
+      if (rainy(f.d)) det.append(LA.el('<p class="note"><i class="fa-solid fa-cloud-rain" aria-hidden="true"></i> Rain expected this day</p>'));
+      det.append(LA.card(f.c, f.d, { onPlanChange: () => { keepFocus = S.focus; draw(); } }));
+    } else det.append(LA.el('<div class="empty"><p class="type-header-3">Pick a class to see details.</p></div>'));
+    side.append(det);
+
+    const plan = LA.planItems();
+    const pm = LA.el(`<div class="plan-mini"><p class="type-header-3">Your plan (${plan.length})</p></div>`);
+    if (!plan.length) pm.append(LA.el('<p class="note">Nothing yet. Add a class and it shows up here.</p>'));
+    plan.forEach(({ date, c }) => {
+      const r = LA.el(`<div class="row"><span>${LA.day(date)} · ${c.time}<br><strong>${c.title}</strong></span><button>Remove</button></div>`);
+      r.querySelector('button').addEventListener('click', () => { LA.togglePlan(date, c.id); keepFocus = S.focus; draw(); });
+      pm.append(r);
+    });
+    if (plan.length) { const cp = LA.el('<button class="btn-pill small"><i class="fa-regular fa-copy" aria-hidden="true"></i>Copy link to share</button>'); cp.addEventListener('click', () => LA.toast('Link copied')); pm.append(cp); }
+    side.append(pm); layout.append(side); host.append(layout);
+  }
+
+  function drawList(days, by) {
+    const host = $('view'); host.innerHTML = '';
+    days.filter(d => d >= TODAY && !outside(d)).forEach(d => {
+      const sec = LA.el(`<section class="list-day"><h2 class="type-header-1">${LA.day(d)}${rainy(d) ? ' · rain expected' : ''}</h2><div class="grid-4"></div></section>`);
+      by[d].forEach(c => sec.querySelector('.grid-4').append(LA.card(c, d, { onPlanChange: draw })));
+      if (!by[d].length) sec.querySelector('.grid-4').replaceWith(LA.el('<p class="note">Nothing fits this day.</p>'));
+      host.append(sec);
+    });
+  }
+  draw();
+</script>
+</body>
+</html>

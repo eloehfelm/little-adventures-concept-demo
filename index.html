@@ -5,246 +5,78 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Little Adventures (class demo concept)</title>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reenie+Beanie&family=Rubik:ital,wght@0,400;0,700;0,900;1,400&display=swap">
+<link rel="stylesheet" href="site.css">
 <style>
-:root {
-  /* Primitives */
-  --color-blue-100: #d6eeee;
-  --color-blue-200: #afe1e2;
-  --color-blue-300: #77dbdb;
-  --color-blue-500: #52647d;
-  --color-blue-800: #124168;
-  --color-grey-100: #ffffff;
-  --color-grey-200: #d3d3d3;
-  --spacing-8: 8px;
-  --spacing-12: 12px;
-  --spacing-16: 16px;
-  --spacing-24: 24px;
-  --spacing-32: 32px;
-  --spacing-40: 40px;
-  --spacing-44: 44px;
-  --spacing-48: 48px;
-  --spacing-56: 56px;
-  --spacing-64: 64px;
-  --radius-16: 16px;
-  --radius-full: 9999px;
-  --shadow-100: 0 2px 8px rgb(18 65 104 / 0.12);
-  --shadow-200: 0 8px 16px rgb(18 65 104 / 0.16);
-
-  /* Semantic tokens, desktop values */
-  --color-background-primary: var(--color-blue-200);
-  --color-background-secondary: var(--color-blue-300);
-  --color-background-tertiary: var(--color-blue-100);
-  --color-background-light: var(--color-grey-100);
-  --color-background-dark: var(--color-blue-800);
-  --color-text-primary: var(--color-blue-500);
-  --color-text-secondary: var(--color-blue-800);
-  --color-text-highlight: var(--color-blue-300);
-  --color-label-secondary: var(--color-grey-100);
-  --color-stroke-light: var(--color-grey-200);
-  --shadow-overlay: var(--shadow-200);
-  --shadow-raised: var(--shadow-100);
-  --size-control-height: var(--spacing-44);
-  --size-touch-min: var(--spacing-32);
-  --spacing-screen-margin: var(--spacing-64);
-  --spacing-section: var(--spacing-40);
-  --spacing-gap-control: var(--spacing-8);
-  --font-size-body: 16px;
-}
-
-/* Mobile mode: same names, new values */
-@media (max-width: 767px) {
-  :root {
-    --size-control-height: var(--spacing-56);
-    --size-touch-min: var(--spacing-48);
-    --spacing-screen-margin: var(--spacing-16);
-    --spacing-section: var(--spacing-32);
-    --font-size-body: 18px;
+  section { text-align: center; }
+  h1, h2 { color: var(--color-text-secondary); font-weight: 900; line-height: 1.15; }
+  h2 { font-size: 46px; }
+  .btn { display: inline-block; min-height: 56px; padding: 18px var(--spacing-32); border-radius: var(--radius-full); font-weight: 700; text-decoration: none; background: var(--color-background-light); color: var(--color-text-secondary); }
+  .btn.dark { background: var(--color-background-dark); color: var(--color-label-secondary); }
+  .btn.line { border: 2px solid var(--color-text-secondary); padding-top: 16px; }
+  .hero { position: relative; height: 700px; display: grid; place-content: center; justify-items: center; gap: var(--spacing-24); background: linear-gradient(rgb(18 65 104 / .35), rgb(18 65 104 / .35)), url(images/hero.jpg) center / cover; color: var(--color-label-secondary); padding: var(--spacing-24); }
+  .hero h1 { color: inherit; font-size: 88px; text-transform: uppercase; }
+  .hero p { font-weight: 700; text-transform: uppercase; font-size: 18px; }
+  .intro { padding: 44px var(--spacing-24) var(--spacing-48); }
+  .intro p, .sub { max-width: 720px; margin: var(--spacing-16) auto 0; font-size: 18px; line-height: 1.5; }
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-16); }
+  .how-tile { position: relative; height: 548px; color: var(--color-label-secondary); text-decoration: none; }
+  .how-tile img, .act img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .how-tile span { position: absolute; inset: auto 0 0; display: grid; gap: var(--spacing-12); padding: 120px var(--spacing-32) var(--spacing-40); background: linear-gradient(transparent, var(--color-background-dark)); }
+  .how-tile strong { font-size: 28px; text-transform: uppercase; }
+  .adventure { padding: 112px var(--spacing-24) var(--spacing-48); }
+  .adventure h2 { text-transform: uppercase; margin: 0 auto var(--spacing-48); max-width: 640px; }
+  .acts { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--spacing-16); }
+  .act { position: relative; height: 348px; border-radius: var(--radius-16); overflow: hidden; color: var(--color-label-secondary); }
+  .act img { filter: brightness(.7); }
+  .act span { position: absolute; inset: 0; display: grid; place-content: center; font-size: 32px; font-weight: 900; padding: var(--spacing-16); }
+  .gem { display: grid; grid-template-columns: 47fr 53fr; background: var(--color-background-tertiary); }
+  .gem img { width: 100%; height: 450px; object-fit: cover; }
+  .gem div { align-self: center; justify-self: center; display: grid; justify-items: center; gap: var(--spacing-16); max-width: 440px; padding: var(--spacing-32); line-height: 1.5; }
+  .gem h2 { font: 400 72px/1 "Reenie Beanie", cursive; }
+  .experts { padding: 88px var(--spacing-24) var(--spacing-64); }
+  .experts .btn { margin-top: var(--spacing-24); }
+  .experts ul, .why ol { list-style: none; padding: 0; margin: var(--spacing-24) 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--spacing-64); }
+  .experts li { display: grid; justify-items: center; gap: var(--spacing-8); }
+  .experts li img { width: 200px; height: 200px; border-radius: 50%; object-fit: cover; }
+  .experts li strong { color: var(--color-text-secondary); font-size: 20px; margin-top: var(--spacing-8); }
+  .places { padding: var(--spacing-48) var(--spacing-24); }
+  .map { position: relative; max-width: 1200px; height: 420px; margin: var(--spacing-32) auto 0; border-radius: var(--radius-16); background: linear-gradient(172deg, var(--color-background-tertiary) 54%, var(--color-background-primary) 55%); }
+  .map span { position: absolute; background: var(--color-background-light); color: var(--color-text-secondary); font-weight: 700; font-size: 14px; border-radius: var(--radius-full); padding: var(--spacing-8) var(--spacing-16); border: 2px solid var(--color-text-secondary); white-space: nowrap; }
+  .why { padding: var(--spacing-64) var(--spacing-24); }
+  .why h2 { font-size: 40px; }
+  .why li { width: 240px; display: grid; justify-items: center; gap: var(--spacing-16); font-weight: 700; font-size: 20px; color: var(--color-text-secondary); }
+  .why b { display: grid; place-content: center; width: 56px; height: 60px; background: var(--color-background-secondary); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .quote { min-height: 600px; display: grid; place-content: center; padding: var(--spacing-32); background: linear-gradient(rgb(18 65 104 / .55), rgb(18 65 104 / .55)), url(images/quote.jpg) center / cover; color: var(--color-label-secondary); }
+  .quote blockquote { max-width: 760px; margin: 0 auto var(--spacing-16); font-weight: 900; font-size: 44px; line-height: 1.2; }
+  @media (max-width: 1023px) { .acts { grid-template-columns: repeat(3, 1fr); } .how-tile { height: 400px; } .how-tile strong { font-size: 20px; } .how-tile span { padding-inline: var(--spacing-12); } }
+  @media (max-width: 767px) {
+    .hero { height: 480px; background-position: 78% center; } .hero h1 { font-size: 48px; }
+    h2, .why h2 { font-size: 28px; }
+    .how, .gem { grid-template-columns: 1fr; } .how-tile { height: 320px; }
+    .adventure { padding-top: var(--spacing-48); } .acts { grid-template-columns: repeat(2, 1fr); } .act { height: 200px; } .act span { font-size: 22px; } .act:last-child { grid-column: span 2; }
+    .gem img { height: 260px; }
+    .experts ul { gap: var(--spacing-24); } .experts li img { width: 140px; height: 140px; }
+    .map span { font-size: 12px; padding: var(--spacing-4) var(--spacing-8); }
+    .quote { min-height: 440px; } .quote blockquote { font-size: 26px; }
   }
-}
-
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: Rubik, system-ui, sans-serif;
-  font-size: var(--font-size-body);
-  line-height: 1.4;
-  color: var(--color-text-primary);
-  background: var(--color-background-light);
-}
-.notice { margin: 0; text-align: center; padding: var(--spacing-12) var(--spacing-16); background: var(--color-background-dark); color: var(--color-label-secondary); font-size: 14px; }
-
-/* Flag warning and nav stick to the top; the padding keeps focused items from hiding under them */
-html { scroll-padding-top: calc(var(--spacing-64) + var(--spacing-48)); }
-header { position: sticky; top: 0; z-index: 1; background: var(--color-background-light); }
-header { line-height: normal; transition: box-shadow 0.2s; }
-header.is-scrolled { box-shadow: var(--shadow-raised); }
-.top-bar { margin: 0; padding: var(--spacing-12) var(--spacing-32); background: var(--color-background-primary); color: var(--color-text-secondary); font-size: 12px; font-weight: 700; }
-.header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: var(--spacing-16) var(--spacing-32); border: 1px solid var(--color-stroke-light); }
-.logo { display: flex; align-items: center; gap: var(--spacing-12); color: var(--color-text-secondary); font-size: 20px; font-weight: 700; text-decoration: none; }
-.logo-mark { width: var(--spacing-32); height: var(--spacing-32); border-radius: var(--radius-16); background: var(--color-background-primary); }
-.nav { display: flex; gap: var(--spacing-48); }
-.nav a { color: var(--color-text-secondary); font-size: 16px; letter-spacing: 0.15px; text-decoration: none; }
-.nav span { display: block; border-bottom: 3px solid transparent; }
-.nav a[aria-current="page"] { font-weight: 700; letter-spacing: 0; }
-.nav a[aria-current="page"] span { border-bottom-color: var(--color-text-secondary); }
-.menu-toggle { display: none; }
-main { max-width: 1200px; margin: 0 auto; padding: var(--spacing-section) var(--spacing-screen-margin); }
-h1, h2 { color: var(--color-text-secondary); margin: 0; }
-h1 { font-size: 48px; font-weight: 900; text-transform: uppercase; text-align: center; }
-h2 { font-size: 28px; }
-.lead { text-align: center; margin: var(--spacing-8) 0 var(--spacing-section); }
-
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-16); }
-.card { border: 1px solid var(--color-stroke-light); border-radius: var(--radius-16); overflow: hidden; display: flex; flex-direction: column; }
-.photo { display: block; width: 100%; height: 160px; object-fit: cover; background: var(--color-background-tertiary); }
-.body { padding: var(--spacing-16); display: flex; flex-direction: column; gap: var(--spacing-8); flex: 1; }
-.facts { margin: 0; font-weight: 700; font-size: 16px; color: var(--color-text-secondary); }
-.place { margin: 0; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-gap-control); margin-top: auto; padding-top: var(--spacing-8); }
-
-button, summary {
-  font: 700 17px Rubik, system-ui, sans-serif;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  min-height: var(--size-touch-min);
-}
-button {
-  height: var(--size-control-height);
-  padding: 0 var(--spacing-24);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--color-background-secondary);
-}
-details { width: 100%; }
-summary { display: flex; align-items: center; }
-details p { margin: var(--spacing-8) 0 0; }
-:focus-visible { outline: 3px solid var(--color-text-highlight); outline-offset: 2px; }
-
-footer { text-align: center; padding: var(--spacing-24) var(--spacing-16); font-size: 14px; background: var(--color-background-tertiary); }
-
-/* Tablet and mobile: nav collapses behind a menu button */
-@media (max-width: 1023px) {
-  .cards { grid-template-columns: repeat(2, 1fr); }
-  .header { position: relative; padding-top: var(--spacing-8); padding-bottom: var(--spacing-8); }
-  .menu-toggle { display: flex; align-items: center; justify-content: center; width: var(--spacing-48); height: var(--spacing-48); padding: 0; border-radius: var(--spacing-8); background: transparent; }
-  .menu-toggle[aria-expanded="true"] .icon-open, .menu-toggle[aria-expanded="false"] .icon-close { display: none; }
-  .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 1; flex-direction: column; gap: 0; padding: var(--spacing-8) var(--spacing-32); background: var(--color-background-light); border-top: 1px solid var(--color-stroke-light); box-shadow: var(--shadow-overlay); }
-  .menu-toggle[aria-expanded="true"] + .nav { display: flex; }
-  .nav a { display: flex; align-items: center; align-self: flex-start; min-height: var(--spacing-48); }
-}
-@media (max-width: 767px) {
-  html { scroll-padding-top: calc(var(--spacing-64) + var(--spacing-64)); }
-  .top-bar, .header, .nav { padding-left: var(--spacing-screen-margin); padding-right: var(--spacing-screen-margin); }
-  .cards { grid-template-columns: 1fr; }
-  .photo { height: 140px; }
-  h1 { font-size: 28px; text-align: left; }
-  .lead { text-align: left; }
-  .actions { flex-direction: column; align-items: stretch; }
-  button { width: 100%; }
-  summary { justify-content: center; }
-}
 </style>
 </head>
 <body>
-<p class="notice">Class demo concept, not affiliated with Little Adventures. Classes, times and prices are made up.</p>
-<header>
-  <p class="top-bar">Flag warning: medium hazard and moderate surf · Water temp 72°</p>
-  <div class="header">
-    <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"></span>Little Adventures</a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Menu">
-      <svg class="icon-open" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-      <svg class="icon-close" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
-    </button>
-    <nav class="nav" id="main-nav" aria-label="Main">
-      <a href="#"><span>Events</span></a>
-      <a href="#"><span>Places</span></a>
-      <a href="index.html" aria-current="page"><span>Find a class</span></a>
-      <a href="#"><span>About</span></a>
-    </nav>
-  </div>
-</header>
-
 <main>
-  <h1>Let kids shine</h1>
-  <p class="lead">Little Adventures: find a class today.</p>
-
-  <section class="cards" aria-label="Classes today">
-    <article class="card">
-      <img class="photo" src="images/tide-pool-explorers.jpg" alt="">
-      <div class="body">
-        <h2>Tide Pool Explorers</h2>
-        <p class="facts">10:00 AM · $20 · Outdoors</p>
-        <p class="place">North Beach pavilion · Ages 3+</p>
-        <div class="actions">
-          <button type="button" aria-pressed="false">+ Add to plan</button>
-          <details><summary>Details</summary><p>Look for small sea life along the shore. Bring water shoes.</p></details>
-        </div>
-      </div>
-    </article>
-    <article class="card">
-      <img class="photo" src="images/shell-art-hour.jpg" alt="">
-      <div class="body">
-        <h2>Shell Art Hour</h2>
-        <p class="facts">1:30 PM · $15 · Indoors</p>
-        <p class="place">Harbor studio · Ages 4+</p>
-        <div class="actions">
-          <button type="button" aria-pressed="false">+ Add to plan</button>
-          <details><summary>Details</summary><p>Make a picture from shells and sand. Smocks are provided.</p></details>
-        </div>
-      </div>
-    </article>
-    <article class="card">
-      <img class="photo" src="images/paddle-pals.jpg" alt="" style="object-position: 50% 90%">
-      <div class="body">
-        <h2>Paddle Pals</h2>
-        <p class="facts">4:00 PM · $30 · Outdoors</p>
-        <p class="place">Bayou dock · Ages 6+</p>
-        <div class="actions">
-          <button type="button" aria-pressed="false">+ Add to plan</button>
-          <details><summary>Details</summary><p>A first try at paddling in shallow, calm water. Life jackets included.</p></details>
-        </div>
-      </div>
-    </article>
+  <section class="hero"><p>Bite-sized adventures that</p><h1>Let kids shine</h1><a class="btn" href="find.html">Find your adventure class</a></section>
+  <section id="how">
+    <div class="intro"><h2>In Destin-Fort Walton Beach<br>epic adventures await</h2><p>From exploring calm waters to outdoor adventures, our classes are designed to build confidence, spark curiosity and make memories for families and kids of all ages.</p></div>
+    <div class="how"><a class="how-tile" href="#experts"><img src="images/expert-dana.jpg" alt=""><span><strong>Explore how it works</strong>Meet the crew and learn about our adventures</span></a><a class="how-tile" href="find.html"><img src="images/kid-snorkel.jpg" alt=""><span><strong>Register for free classes</strong>Book a spot in our family-friendly sessions</span></a><a class="how-tile" href="#gem"><img src="images/market.jpg" alt=""><span><strong>Discover hidden gems</strong>Connect with local experts for tips</span></a></div>
   </section>
+  <section class="adventure"><h2>Find your perfect little adventure</h2><div class="acts"><a class="act" href="find.html"><img src="images/act-shore.jpg" alt=""><span>Along the shore</span></a><a class="act" href="find.html"><img src="images/act-fishing.jpg" alt=""><span>Fishing</span></a><a class="act" href="find.html"><img src="images/act-sup.jpg" alt=""><span>Paddle</span></a><a class="act" href="find.html"><img src="images/act-snorkel.jpg" alt=""><span>Snorkel</span></a><a class="act" href="find.html"><img src="images/act-surf.jpg" alt=""><span>Surfing</span></a></div></section>
+  <section class="gem" id="gem"><img src="images/act-bayou.jpg" alt="Two paddleboarders on a bayou under a bridge"><div><strong>Hidden Gem</strong><h2>Rocky Bayou</h2><p>Ten miles from the beach and a world away, with short shaded trails and calm water for paddling.</p><a class="btn dark" href="find.html">Find out where</a></div></section>
+  <section class="experts" id="experts"><h2>Your Little Adventure experts</h2><p class="sub">Local experts who help families discover the best adventures and hidden gems.</p><a class="btn line" href="find.html">See their classes</a><ul><li><img src="images/instructor.jpg" alt=""><strong>Dana</strong>Art and shells</li><li><img src="images/expert-ace.jpg" alt=""><strong>Ace</strong>Surfing</li><li><img src="images/expert-ana.jpg" alt=""><strong>Ana</strong>Snorkeling</li><li><img src="images/expert-cal.jpg" alt=""><strong>Cal</strong>Fishing</li></ul></section>
+  <section class="places"><h2>Our locations</h2><p class="sub">Popping up at local Destin-Fort Walton beaches</p><div class="map" role="img" aria-label="Illustrated map of class locations"><span style="left:8%;top:30%">Crystal Beach</span><span style="left:34%;top:18%">Lincoln Park</span><span style="left:62%;top:36%">Boat Basin</span><span style="left:20%;top:68%">Beach Access 4</span><span style="left:55%;top:74%">Blue Dolphin</span></div></section>
+  <section class="why"><h2>Why families love Little Adventures</h2><ol><li><b>01</b>Age-appropriate activities</li><li><b>02</b>Free and accessible options</li><li><b>03</b>First-time friendly challenges</li><li><b>04</b>Local insights and expertise</li></ol></section>
+  <section class="quote"><blockquote>"When kids learn to throw a cast net, a little sparkle goes on and they never forget it."</blockquote><p><strong>Cal</strong>, fishing expert (made-up quote)</p></section>
 </main>
-
-<footer>A KCGD 350 demo of one responsive page. Nothing here can be booked, and nothing you tap is saved.</footer>
-
-<script>
-  // Shadow only once the notice has scrolled away and content is passing under the header
-  var header = document.querySelector('header');
-  var notice = document.querySelector('.notice');
-  function updateShadow() {
-    header.classList.toggle('is-scrolled', window.scrollY > notice.offsetHeight);
-  }
-  window.addEventListener('scroll', updateShadow, { passive: true });
-  updateShadow();
-
-  var toggle = document.querySelector('.menu-toggle');
-  toggle.addEventListener('click', function () {
-    toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true');
-  });
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.focus();
-    }
-  });
-  // pointerup rather than click: iOS Safari does not send clicks on plain content up to the document
-  document.addEventListener('pointerup', function (event) {
-    if (!event.target.closest('.menu-toggle, .nav')) {
-      toggle.setAttribute('aria-expanded', 'false');
-    }
-  });
-
-  document.querySelectorAll('button[aria-pressed]').forEach(function (button) {
-    button.addEventListener('click', function () {
-      var added = button.getAttribute('aria-pressed') !== 'true';
-      button.setAttribute('aria-pressed', added);
-      button.textContent = added ? '✓ In your plan' : '+ Add to plan';
-    });
-  });
-</script>
+<script src="site.js"></script>
+<script>LA.chrome('home');</script>
 </body>
 </html>
