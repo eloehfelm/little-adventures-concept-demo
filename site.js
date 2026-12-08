@@ -160,14 +160,24 @@ const LA = (() => {
     return { set(s, e2) { cur = { start: s, end: e2 }; paintTriggers(); } };
   }
 
+  // Header avatar shows the parent's picture once the demo sign-in is done.
+  const isSignedIn = () => { try { return sessionStorage.getItem('la-demo-signed-in') === '1'; } catch { return false; } };
+  const avatar = (on = isSignedIn()) => {
+    const a = document.querySelector('.avatar');
+    a.classList.toggle('signed-in', on);
+    a.setAttribute('aria-label', on ? 'Your account, signed in' : 'Your account');
+  };
+
   function chrome(current) {
     const link = (key, href, text, cls = '') => `<a class="${cls}" href="${href}" ${key === current ? 'aria-current="page"' : ''}>${text}</a>`;
     document.body.insertAdjacentHTML('afterbegin', `
       <p class="demo">Class demo concept, not affiliated with Little Adventures. Classes, people and prices are made up.</p>
       <div class="topbar">Flag warning: medium hazard and moderate surf · Water temp 72°</div>
       <header class="header">
+        <button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         <a class="logo" href="index.html"><span class="logo-mark" aria-hidden="true"></span><span class="type-header-2">Little Adventures</span></a>
         <nav class="nav" aria-label="Main">${link('how', 'index.html#how', 'How it works', 'wide-only')}${link('about', 'index.html#experts', 'About', 'wide-only')}${link('find', 'find.html', 'Find a class', 'nav-cta')}<a class="avatar" href="account.html" aria-label="Your account"></a></nav>
+        <nav class="mobile-menu" id="mobile-menu" aria-label="More" hidden>${link('how', 'index.html#how', 'How it works')}${link('about', 'index.html#experts', 'About')}</nav>
       </header>`);
     document.body.insertAdjacentHTML('beforeend', `
       <footer>
@@ -178,7 +188,15 @@ const LA = (() => {
         <div class="foot"><nav aria-label="Footer"><a href="index.html#how">How it works</a><a href="index.html#experts">About</a><a href="find.html">Find your adventure</a><a href="account.html">My account</a></nav>
         <p class="foot-name">Little Adventures</p><p>A KCGD 350 class demo. Nothing here can be booked.</p></div>
       </footer>`);
+    avatar();
+
+    const btn = document.querySelector('.menu-btn'), menu = document.querySelector('.mobile-menu');
+    const setMenu = open => { menu.hidden = !open; btn.setAttribute('aria-expanded', open); };
+    btn.addEventListener('click', () => setMenu(menu.hidden));
+    // closes after picking a link, tapping elsewhere, or pressing Escape
+    document.addEventListener('click', e => { if (!btn.contains(e.target)) setMenu(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); btn.focus(); } });
   }
 
-  return { CLASSES, ACTIVITIES, ACTIVITY_LABEL, LOCATIONS, DEFAULT_START, DEFAULT_END, day, dayLong, range, onDate, priceText, ageText, overlaps, inPlan, togglePlan, planItems, savePlan, toast, el, card, chrome, parse, iso, rangePicker, TODAY };
+  return { CLASSES, ACTIVITIES, ACTIVITY_LABEL, LOCATIONS, DEFAULT_START, DEFAULT_END, day, dayLong, range, onDate, priceText, ageText, overlaps, inPlan, togglePlan, planItems, savePlan, toast, el, card, chrome, avatar, parse, iso, rangePicker, TODAY };
 })();

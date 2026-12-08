@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>My account (class demo concept)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,700;0,900;1,400&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="site.css">
+<style>
+  main { max-width: 480px; margin: 0 auto; padding: var(--spacing-16) var(--spacing-16) var(--spacing-48); display: grid; gap: var(--spacing-16); }
+  main .btn-pill, .btn-link, summary { min-height: 48px; }
+  main .btn-pill { width: 100%; }
+
+  .next { border: 1px solid var(--color-stroke-light); border-radius: var(--radius-card); overflow: hidden; }
+  /* The card art is square with the child filling it head to feet, so show it whole. */
+  .next img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .next-body { padding: var(--spacing-16); display: grid; gap: var(--spacing-8); }
+  .when { font-weight: 700; color: var(--color-text-secondary); }
+  .small { font-size: 14px; }
+
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--color-stroke-light); }
+  .tabs button { min-height: 48px; font-weight: 700; border-bottom: 3px solid transparent; }
+  .tabs button[aria-selected="true"] { color: var(--color-text-secondary); border-bottom-color: var(--color-background-dark); }
+  [role="tabpanel"] { display: grid; gap: var(--spacing-8); }
+
+  .row { display: flex; align-items: center; gap: var(--spacing-12); border: 1px solid var(--color-stroke-light); border-radius: var(--radius-card); padding: var(--spacing-12) var(--spacing-16); min-height: 64px; }
+  .row > div { flex: 1; }
+  .row strong { display: block; color: var(--color-text-secondary); }
+  .row img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+  .tag { font-size: 12px; font-weight: 700; color: var(--color-text-secondary); background: var(--color-background-tertiary); border-radius: var(--radius-control); padding: var(--spacing-4) var(--spacing-12); white-space: nowrap; }
+  summary { display: flex; align-items: center; gap: var(--spacing-8); font-weight: 700; color: var(--color-text-secondary); cursor: pointer; }
+  .past > .item { margin-bottom: var(--spacing-8); }
+  .item { border: 1px solid var(--color-stroke-light); border-radius: var(--radius-card); overflow: hidden; }
+  .item > summary { border: 0; font-weight: 400; color: var(--color-text-primary); list-style: none; }
+  .item > summary::-webkit-details-marker { display: none; }
+  .item .chevron { font-size: 14px; color: var(--color-text-secondary); }
+  .item[open] .chevron { transform: rotate(180deg); }
+  .item > img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+
+  .photos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-12); }
+  .photos figure { margin: 0; position: relative; }
+  .photos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-card); }
+  .photos img.by { position: absolute; left: var(--spacing-8); bottom: var(--spacing-8); width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--color-background-light); }
+  /* 48px tap area around a 32px visible circle */
+  .share { position: absolute; top: 0; right: 0; width: 48px; height: 48px; display: grid; place-items: center; }
+  .share i { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--color-background-light); color: var(--color-text-secondary); font-size: 14px; }
+  .help { background: var(--color-background-tertiary); border-radius: var(--radius-card); padding: var(--spacing-16); display: grid; gap: var(--spacing-8); }
+  .field { width: 100%; height: 48px; padding: 0 var(--spacing-16); border: 1px solid var(--color-stroke-light); border-radius: var(--radius-control); color: var(--color-label-primary); }
+  .demo-tools { display: flex; justify-content: space-between; gap: var(--spacing-16); font-size: 14px; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script src="site.js"></script>
+<script>
+  LA.chrome('account');
+  const app = document.getElementById('app');
+
+  // All sample data. Nothing is collected or sent.
+  const EMAIL = 'sample.parent@example.com';
+  const KIDS = [{ name: 'Maya', age: 9, img: 'maya.jpg' }, { name: 'Leo', age: 6, img: 'leo.jpg' }];
+  const PHOTOS = [
+    ['tide-pool', 'Maya and Leo at the tide pool', ['instructor', 'Dana']], ['act-snorkel', 'Maya snorkeling', ['expert-ana', 'Ana']],
+    ['shell-leo', 'Leo found a shell'], ['paddle', 'Maya on a paddleboard', ['expert-ace', 'Ace']],
+    ['shell-craft', 'Making shell art'], ['market', 'Shells at the market']
+  ];
+  const store = {
+    get: k => { try { return sessionStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} }
+  };
+  let signedIn = store.get('la-demo-signed-in') === '1';
+  let empty = false, booked = null, tab = 'schedule';
+
+  const minutes = c => (c.dur.includes('hr') ? parseInt(c.dur) * 60 : parseInt(c.dur));
+  // Every timed class from 3 days back to 7 days ahead, dated around the real current time.
+  function sessions() {
+    const now = new Date(), out = [];
+    for (let n = -3; n <= 7; n++) {
+      const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n);
+      LA.CLASSES.filter(c => !c.allDay && c.days.includes(day.getDay())).forEach(c => {
+        const start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, c.mins);
+        out.push({ c, n, start, end: new Date(start.getTime() + minutes(c) * 60000) });
+      });
+    }
+    return out.sort((a, b) => a.start - b.start);
+  }
+  // Sample bookings: one class a day that suits both kids.
+  function bookings(all) {
+    const days = new Set();
+    return all.filter(s => s.c.min <= 6 && s.c.max >= 9 && !days.has(s.n) && days.add(s.n));
+  }
+
+  const dayText = d => {
+    const n = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+    return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n === -1 ? 'Yesterday'
+      : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  };
+  const status = s => (s.end < new Date() ? 'Done' : s.start <= new Date() ? 'Now' : 'Upcoming');
+  const countdown = s => {
+    const m = Math.ceil((s.start - new Date()) / 60000);
+    if (m <= 0) return 'Happening now';
+    if (m < 60) return `Starts in ${m} min`;
+    if (m < 24 * 60) return `Starts in ${Math.floor(m / 60)} hr ${m % 60} min`;
+    return 'Coming up';
+  };
+
+  const directions = (s, cls) => `<a class="btn-pill ${cls}" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.c.loc + ', Destin FL')}"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>Get directions</a>`;
+  const facts = (s, who) => `<p class="small">${s.c.loc} · ${LA.priceText(s.c)} · ${s.c.indoors ? 'Indoors' : 'Outdoors'} · ${who}</p>
+        <p class="small"><strong>Bring:</strong> ${s.c.bring}</p>`;
+
+  // Closed it reads as a row; open it shows the picture and details.
+  const row = (s, tag) => `<details class="item" data-key="${s.c.id}-${s.start.getTime()}">
+    <summary class="row"><div><strong>${s.c.title}</strong><span class="small">${dayText(s.start)} · ${s.c.time} · ${s.c.loc}</span></div>${tag ? `<span class="tag">${tag}</span>` : ''}<i class="fa-solid fa-chevron-down chevron" aria-hidden="true"></i></summary>
+    <img src="images/${s.c.img}" alt="" loading="lazy">
+    <div class="next-body">
+      <p class="when">${dayText(s.start)} · ${s.c.time} · ${s.c.dur}</p>
+      ${facts(s, 'Maya and Leo')}
+      ${tag === 'Done' ? '' : directions(s, 'secondary')}
+    </div>
+  </details>`;
+
+  function hero(s, isBooked) {
+    return `<section class="next" aria-label="${isBooked ? 'Your next class' : 'Next available class'}">
+      <img src="images/${s.c.img}" alt="">
+      <div class="next-body">
+        <p class="type-overline">${isBooked ? 'Your next class' : 'Nothing booked. Next available'} · ${countdown(s)}</p>
+        <h1 class="type-header-1">${s.c.title}</h1>
+        <p class="when">${dayText(s.start)} · ${s.c.time} · ${s.c.dur}</p>
+        ${facts(s, isBooked ? 'Maya and Leo' : LA.ageText(s.c))}
+        ${isBooked
+          ? directions(s, '')
+          : '<button type="button" class="btn-pill" data-act="book">Book this class</button>'}
+      </div>
+    </section>`;
+  }
+
+  function panel(mine) {
+    if (tab === 'family') return KIDS.map(k => `<div class="row"><img src="images/${k.img}" alt=""><div><strong>${k.name}</strong><span class="small">Age ${k.age}</span></div></div>`).join('');
+    if (tab === 'photos') {
+      if (empty) return '<p>No photos yet. They show up here after a class.</p>';
+      return `<div class="photos">${PHOTOS.map(([img, text, by]) => `<figure><img src="images/${img}.jpg" alt="${text}"><button type="button" class="share" data-act="share" aria-label="Share photo: ${text}"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i></button>${by ? `<img class="by" src="images/${by[0]}.jpg" alt="Taken by ${by[1]}, class teacher" title="Taken by ${by[1]}">` : ''}</figure>`).join('')}</div>`;
+    }
+    if (!mine.length) return '<p>Nothing on your schedule yet.</p><a class="btn-link" href="find.html">Find a class</a>';
+    const past = mine.filter(s => status(s) === 'Done');
+    const ahead = mine.filter(s => status(s) !== 'Done');
+    const today = ahead.filter(s => dayText(s.start) === 'Today'), later = ahead.filter(s => !today.includes(s));
+    return (today.length ? `<h2 class="type-header-3">Today</h2>${today.map(s => row(s, s === ahead[0] ? (status(s) === 'Now' ? 'Now' : 'Next') : '')).join('')}` : '')
+      + (later.length ? `<h2 class="type-header-3">Coming up</h2>${later.map(s => row(s, s === ahead[0] ? 'Next' : '')).join('')}` : '')
+      + (past.length ? `<details class="past" data-key="past"><summary><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>Past classes (${past.length})</summary>${past.map(s => row(s, 'Done')).join('')}</details>` : '');
+  }
+
+  function signIn(sent) {
+    app.innerHTML = sent
+      ? `<h1 class="type-header-1">Check your email</h1>
+         <p>This is a demo, so nothing was sent. Use the button below as your magic link.</p>
+         <button type="button" class="btn-pill" data-act="open">Open demo link</button>`
+      : `<h1 class="type-header-1">See your classes</h1>
+         <p>We email you a link. No password. You can still book without an account.</p>
+         <label class="type-header-3" for="email">Email</label>
+         <input class="field" id="email" type="email" value="${EMAIL}" readonly>
+         <p class="small">Sample address. This demo doesn't collect anything.</p>
+         <button type="button" class="btn-pill" data-act="send">Email me a link</button>`;
+  }
+
+  function draw() {
+    if (!signedIn) return signIn(false);
+    const all = sessions();
+    const mine = empty ? (booked ? [booked] : []) : bookings(all);
+    const next = mine.find(s => s.end >= new Date());
+    // Closest to now that can still be booked: the soonest one not yet started.
+    const open = all.find(s => s.start > new Date());
+    const opened = [...app.querySelectorAll('details[open]')].map(d => d.dataset.key);
+    app.innerHTML = `
+      ${next ? hero(next, true) : hero(open, false)}
+      <div class="tabs" role="tablist" aria-label="Your account">
+        ${['schedule', 'family', 'photos'].map(t => `<button type="button" role="tab" id="tab-${t}" aria-controls="panel" aria-selected="${t === tab}" data-tab="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}
+      </div>
+      <div role="tabpanel" id="panel" aria-labelledby="tab-${tab}">${panel(mine)}</div>
+      <section class="help">
+        <h2 class="type-header-3">Contact and help</h2>
+        <p class="small">Running late or need to cancel? Call (850) 555-0100 or write hello@example.com. Sample contacts.</p>
+      </section>
+      <div class="demo-tools">
+        <button type="button" class="btn-link" data-act="empty">${empty ? 'Demo: show bookings' : 'Demo: show nothing booked'}</button>
+        <button type="button" class="btn-link" data-act="out">Sign out</button>
+      </div>`;
+    app.querySelectorAll('details').forEach(d => (d.open = opened.includes(d.dataset.key)));
+  }
+
+  app.addEventListener('click', e => {
+    const t = e.target.closest('[data-tab]');
+    if (t) { tab = t.dataset.tab; draw(); document.getElementById('tab-' + tab).focus(); return; }
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (!act) return;
+    if (act === 'send') return signIn(true);
+    if (act === 'share') return LA.toast('Shared in this demo');
+    if (act === 'open') { signedIn = true; store.set('la-demo-signed-in', '1'); LA.avatar(true); }
+    if (act === 'out') { signedIn = false; tab = 'schedule'; store.set('la-demo-signed-in', ''); LA.avatar(false); }
+    if (act === 'empty') { empty = !empty; booked = null; }
+    if (act === 'book') { booked = sessions().find(s => s.start > new Date()); LA.toast('Booked in this demo'); }
+    draw();
+    scrollTo(0, 0);
+  });
+
+  draw();
+  setInterval(() => { if (signedIn && !app.contains(document.activeElement)) draw(); }, 60000);
+</script>
+</body>
+</html>

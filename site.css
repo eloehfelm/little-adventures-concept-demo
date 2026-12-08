@@ -51,9 +51,11 @@ a { color: inherit; }
 /* chrome: 38px flag bar + 64px header, per the Figma site-header */
 .demo { background: var(--color-background-dark); color: var(--color-label-secondary); font-size: 12px; text-align: center; padding: var(--spacing-4) var(--spacing-16); }
 .topbar { background: var(--color-background-primary); color: var(--color-text-secondary); font-size: 12px; font-weight: 700; min-height: 38px; display: flex; align-items: center; padding: var(--spacing-8) var(--spacing-32); }
-.header { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--spacing-32); background: var(--color-background-light); }
+.header { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--spacing-32); background: var(--color-background-light); position: sticky; top: 0; z-index: 45; border-bottom: 1px solid var(--color-stroke-light); }
+[id] { scroll-margin-top: 64px; } /* in-page links land below the sticky header */
 .logo { display: flex; align-items: center; gap: var(--spacing-12); text-decoration: none; }
 .logo-mark, .avatar { display: block; width: 32px; height: 32px; border-radius: 50%; background: var(--color-background-primary); }
+.avatar.signed-in { background-image: url(images/parent.svg); background-size: cover; }
 .nav { display: flex; align-items: center; gap: var(--spacing-32); }
 .nav a:not(.avatar) { color: var(--color-text-secondary); font-weight: 700; font-size: 16px; text-transform: uppercase; text-decoration: none; }
 .nav a.nav-cta { border: 2px solid var(--color-text-secondary); border-radius: var(--radius-control); padding: 5px var(--spacing-24); }
@@ -144,6 +146,19 @@ a { color: inherit; }
   .strip strong { font-size: 28px; }
 }
 .nav a, .logo span { white-space: nowrap; }
+.menu-btn, .mobile-menu { display: none; }
+@media (max-width: 767px) {
+  .header { justify-content: flex-start; gap: var(--spacing-8); }
+  .menu-btn { display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; margin-left: calc(var(--spacing-12) * -1); color: var(--color-text-secondary); }
+  .header .nav { margin-left: auto; }
+  .mobile-menu { display: grid; position: absolute; top: 100%; left: 0; right: 0; z-index: 35; background: var(--color-background-light); border-bottom: 1px solid var(--color-stroke-light); box-shadow: 0 8px 16px rgba(18,65,104,.16); }
+  .mobile-menu a { display: flex; align-items: center; min-height: 48px; padding: 0 var(--spacing-16); color: var(--color-text-secondary); font-weight: 700; text-transform: uppercase; text-decoration: none; }
+}
+/* narrow phones: drop the placeholder mark and let the name stack so everything fits */
+@media (max-width: 479px) {
+  .logo-mark { display: none; }
+  .logo .type-header-2 { white-space: normal; width: min-content; line-height: 1.15; }
+}
 @media (max-width: 767px) {
   .nav { gap: var(--spacing-8); }
   .logo { gap: var(--spacing-8); }
